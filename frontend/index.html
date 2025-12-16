@@ -1,0 +1,214 @@
+<!-- 
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Voting DApp</title>
+  
+</head>
+
+<body>
+  
+
+<h2>Decentralized Voting System</h2>
+
+<button onclick="connectWallet()">Connect Wallet</button>
+<p id="account"></p>
+
+<h3>Vote</h3>
+<button onclick="vote(0)">Vote Alice</button>
+<button onclick="vote(1)">Vote Bob</button>
+<button onclick="vote(2)">Vote Charlie</button>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js"></script>
+
+<script>
+  const contractAddress = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
+
+  const abi = [
+    // "function vote(uint256 _candidateIndex)",
+    // "function candidates(uint256) view returns (string name, uint256 voteCount)"
+    "function vote(uint256)",
+  "function getCandidate(uint256) view returns (string,uint256)",
+  "function getCandidatesCount() view returns (uint256)",
+  "function hasVoted(address) view returns (bool)",
+  "event VoteCast(address,uint256)"
+  ];
+
+  let provider, signer, contract;
+
+  async function connectWallet() {
+    provider = new ethers.BrowserProvider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+    signer = await provider.getSigner();
+
+    const account = await signer.getAddress();
+    document.getElementById("account").innerText = "Connected: " + account;
+
+    contract = new ethers.Contract(contractAddress, abi, signer);
+  }
+
+  // async function vote(index) {
+  //   const tx = await contract.vote(index);
+  //   await tx.wait();
+  //   alert("Vote submitted successfully!");
+  // }
+  async function vote(index) {
+  const userAddress = await signer.getAddress();
+  const voted = await contract.hasVoted(userAddress);
+
+  if (voted) {
+    alert("❌ You already voted");
+    return;
+  }
+
+  const tx = await contract.vote(index);
+  await tx.wait();
+
+  alert("✅ Vote submitted!");
+}
+
+
+</script>
+
+
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Voting DApp</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 30px;
+      width: 360px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    h3 {
+      margin-top: 20px;
+      color: #444;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #667eea;
+      color: white;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #5a67d8;
+    }
+
+    .vote-btn {
+      background: #48bb78;
+    }
+
+    .vote-btn:hover {
+      background: #38a169;
+    }
+
+    #account {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #555;
+      word-break: break-all;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h2>🗳️ Decentralized Voting System</h2>
+
+    <button onclick="connectWallet()">🔗 Connect Wallet</button>
+    <p id="account"></p>
+
+    <h3>Cast Your Vote</h3>
+
+    <button class="vote-btn" onclick="vote(0)">Vote Alice</button>
+    <button class="vote-btn" onclick="vote(1)">Vote Bob</button>
+    <button class="vote-btn" onclick="vote(2)">Vote Charlie</button>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js"></script>
+
+  <script>
+    const contractAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+
+    const abi = [
+      "function vote(uint256)",
+      "function getCandidate(uint256) view returns (string,uint256)",
+      "function getCandidatesCount() view returns (uint256)",
+      "function hasVoted(address) view returns (bool)",
+      "event VoteCast(address,uint256)"
+    ];
+
+    let provider, signer, contract;
+
+    async function connectWallet() {
+      if (!window.ethereum) {
+        alert("MetaMask not detected!");
+        return;
+      }
+
+      provider = new ethers.BrowserProvider(window.ethereum);
+      await provider.send("eth_requestAccounts", []);
+      signer = await provider.getSigner();
+
+      const account = await signer.getAddress();
+      document.getElementById("account").innerText =
+        "Connected: " + account;
+
+      contract = new ethers.Contract(contractAddress, abi, signer);
+    }
+
+    async function vote(index) {
+      const userAddress = await signer.getAddress();
+      const voted = await contract.hasVoted(userAddress);
+
+      if (voted) {
+        alert("❌ You already voted");
+        return;
+      }
+
+      const tx = await contract.vote(index);
+      await tx.wait();
+
+      alert("✅ Vote submitted!");
+    }
+  </script>
+
+</body>
+</html>
+
